@@ -3,7 +3,31 @@
 import { z } from "zod";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { AuthError } from "next-auth";
+import { auth, signIn } from "@/auth";
 import { addMeeting, deleteMeeting as deleteMeetingFromDb, updateMeeting as updateMeetingInDb } from "./meetings-db";
+
+async function requireSession() {
+  const session = await auth();
+  if (!session?.user) {
+    throw new Error("You must be signed in to do this.");
+  }
+  return session;
+}
+
+export async function authenticate(prevState: string | undefined, formData: FormData) {
+  try {
+    await signIn("credentials", formData);
+  } catch (error) {
+    if (error instanceof AuthError) {
+      if (error.type === "CredentialsSignin") {
+        return "Invalid email or password.";
+      }
+      return "Something went wrong.";
+    }
+    throw error;
+  }
+}
 
 const MeetingFormSchema = z.object({
   date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Please choose a date."),
@@ -63,6 +87,7 @@ function toMeeting(data: z.infer<typeof MeetingFormSchema>, stakeBusiness: boole
 }
 
 export async function createMeeting(prevState: State, formData: FormData): Promise<State> {
+  await requireSession();
   const result = validateForm(formData);
 
   if (!result.success) {
@@ -84,6 +109,7 @@ export async function createMeeting(prevState: State, formData: FormData): Promi
 }
 
 export async function updateMeeting(id: number, prevState: State, formData: FormData): Promise<State> {
+  await requireSession();
   const result = validateForm(formData);
 
   if (!result.success) {
@@ -106,6 +132,7 @@ export async function updateMeeting(id: number, prevState: State, formData: Form
 }
 
 export async function deleteMeeting(id: number) {
+  await requireSession();
   try {
     await deleteMeetingFromDb(id);
   } catch (error) {

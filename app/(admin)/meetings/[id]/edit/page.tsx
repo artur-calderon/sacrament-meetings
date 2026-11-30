@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import MeetingForm from "@/components/MeetingForm";
 import { updateMeeting } from "@/lib/actions";
@@ -6,6 +7,11 @@ import { getMeetingById } from "@/lib/meetings-db";
 interface EditMeetingPageProps {
   params: Promise<{ id: string }>;
 }
+
+export const metadata: Metadata = {
+  title: "Edit Meeting",
+  description: "Update the details of a sacrament meeting program.",
+};
 
 export const instant = false;
 

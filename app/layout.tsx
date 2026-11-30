@@ -10,8 +10,18 @@ const geistSans = Geist({
 });
 
 export const metadata: Metadata = {
-  title: "Cedar Hills Ward Meetings",
-  description: "Sacrament meeting programs for Cedar Hills Ward",
+  title: {
+    default: "Cedar Hills Ward Meetings",
+    template: "%s | Cedar Hills Ward",
+  },
+  description: "Plan and review sacrament meeting programs for Cedar Hills Ward.",
+  metadataBase: new URL("https://sacrament-meetings-brown-seven.vercel.app"),
+  openGraph: {
+    title: "Cedar Hills Ward Meetings",
+    description: "Plan and review sacrament meeting programs for Cedar Hills Ward.",
+    siteName: "Cedar Hills Ward Meetings",
+    type: "website",
+  },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

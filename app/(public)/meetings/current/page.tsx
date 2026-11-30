@@ -1,6 +1,12 @@
+import type { Metadata } from "next";
 import { connection } from "next/server";
 import MeetingDetail from "@/components/MeetingDetail";
 import { getMeetings } from "@/lib/meetings-db";
+
+export const metadata: Metadata = {
+  title: "Current Sunday",
+  description: "See the sacrament meeting program for this Sunday in Cedar Hills Ward.",
+};
 
 export const instant = false;
 

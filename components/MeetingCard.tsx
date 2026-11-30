@@ -4,6 +4,7 @@ import type { SacramentMeeting } from "../lib/types";
 
 interface MeetingCardProps {
   meeting: SacramentMeeting;
+  isLoggedIn: boolean;
 }
 
 const meetingTypeLabels: Record<SacramentMeeting["meetingType"], string> = {
@@ -13,7 +14,7 @@ const meetingTypeLabels: Record<SacramentMeeting["meetingType"], string> = {
   general: "General meeting",
 };
 
-export default function MeetingCard({ meeting }: MeetingCardProps) {
+export default function MeetingCard({ meeting, isLoggedIn }: MeetingCardProps) {
   const deleteMeetingWithId = deleteMeeting.bind(null, meeting.id);
   const formattedDate = new Intl.DateTimeFormat("en-US", { dateStyle: "long" }).format(new Date(`${meeting.date}T12:00:00`));
 
@@ -28,24 +29,26 @@ export default function MeetingCard({ meeting }: MeetingCardProps) {
       <p className="mt-4 text-sm text-slate-600">Presiding: {meeting.presiding}</p>
       <p className="text-sm text-slate-600">Conducting: {meeting.conducting}</p>
 
-      <div className="mt-5 flex gap-2">
-        <Link
-          href={`/meetings/${meeting.id}/edit`}
-          aria-label={`Edit meeting on ${formattedDate}`}
-          className="rounded-lg bg-slate-100 px-3 py-1 text-sm font-medium text-slate-700 hover:bg-slate-200"
-        >
-          Edit
-        </Link>
-        <form action={deleteMeetingWithId}>
-          <button
-            type="submit"
-            aria-label={`Delete meeting on ${formattedDate}`}
-            className="rounded-lg bg-red-50 px-3 py-1 text-sm font-medium text-red-700 hover:bg-red-100"
+      {isLoggedIn && (
+        <div className="mt-5 flex gap-2">
+          <Link
+            href={`/meetings/${meeting.id}/edit`}
+            aria-label={`Edit meeting on ${formattedDate}`}
+            className="rounded-lg bg-slate-100 px-3 py-1 text-sm font-medium text-slate-700 hover:bg-slate-200"
           >
-            Delete
-          </button>
-        </form>
-      </div>
+            Edit
+          </Link>
+          <form action={deleteMeetingWithId}>
+            <button
+              type="submit"
+              aria-label={`Delete meeting on ${formattedDate}`}
+              className="rounded-lg bg-red-50 px-3 py-1 text-sm font-medium text-red-700 hover:bg-red-100"
+            >
+              Delete
+            </button>
+          </form>
+        </div>
+      )}
     </div>
   );
 }
